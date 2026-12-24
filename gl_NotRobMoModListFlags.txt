@@ -1,0 +1,674 @@
+; NotRob: makes Monster Mod Lite creatures mix in with the normal ones.
+; Monster Mod adds its creatures to these lists at higher levels than the game's own entries,
+; and these lists only pick from their highest level at or under the player's. So from level 9
+; every feral ghoul from them was a Ghoul Tyrant (500 health, DT 15), and from level 14 every one
+; would be a Giant Ghoul Tyrant; the other creature lists did the same at their levels.
+; "Calculate from all levels" (flag 1) lets every entry at or under the player's level be picked.
+; Only lists whose own entries all share one level are changed, so the game's own mix is the same.
+; Runs on every load (NVForever keeps list edits for the session only). Delete this file to undo.
+int iNRCount
+if GetLeveledListFlags VEncCazadorTier1 == 0
+	SetLeveledListFlags VEncCazadorTier1 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4CazadorMed == 0
+	SetLeveledListFlags VEncTier4CazadorMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4CazadorMed30 == 0
+	SetLeveledListFlags VEncTier4CazadorMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4CazadorMed50 == 0
+	SetLeveledListFlags VEncTier4CazadorMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4CazadorMed75 == 0
+	SetLeveledListFlags VEncTier4CazadorMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4CazadorMedNR == 0
+	SetLeveledListFlags VEncTier4CazadorMedNR 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags EncWastelandNVTough == 0
+	SetLeveledListFlags EncWastelandNVTough 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags EncWastelandTough == 0
+	SetLeveledListFlags EncWastelandTough 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMed == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMed30 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMed50 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMed75 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMedInterior == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMedInterior 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMedInterior30 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMedInterior30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMedInterior50 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMedInterior50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMedInterior75 == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMedInterior75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireAntSoldierMedPers == 0
+	SetLeveledListFlags VEncTier3FireAntSoldierMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1AntWorkerMed == 0
+	SetLeveledListFlags VEncTier1AntWorkerMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1AntWorkerMed30 == 0
+	SetLeveledListFlags VEncTier1AntWorkerMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1AntWorkerMed50 == 0
+	SetLeveledListFlags VEncTier1AntWorkerMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1AntWorkerMed75 == 0
+	SetLeveledListFlags VEncTier1AntWorkerMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1AntWorkerMedNR == 0
+	SetLeveledListFlags VEncTier1AntWorkerMedNR 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FireAntWorkerMed == 0
+	SetLeveledListFlags VEncTier2FireAntWorkerMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FireAntWorkerMed30 == 0
+	SetLeveledListFlags VEncTier2FireAntWorkerMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FireAntWorkerMed50 == 0
+	SetLeveledListFlags VEncTier2FireAntWorkerMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FireAntWorkerMed75 == 0
+	SetLeveledListFlags VEncTier2FireAntWorkerMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags EncWastelandNVWeak == 0
+	SetLeveledListFlags EncWastelandNVWeak 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags EncWastelandWeak == 0
+	SetLeveledListFlags EncWastelandWeak 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CazadorSmall == 0
+	SetLeveledListFlags VEncTier3CazadorSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CazadorSmall30 == 0
+	SetLeveledListFlags VEncTier3CazadorSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CazadorSmall50 == 0
+	SetLeveledListFlags VEncTier3CazadorSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CazadorSmall75 == 0
+	SetLeveledListFlags VEncTier3CazadorSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CazadorSmallNR == 0
+	SetLeveledListFlags VEncTier3CazadorSmallNR 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4DeathclawMed == 0
+	SetLeveledListFlags VEncTier4DeathclawMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4DeathclawMed30 == 0
+	SetLeveledListFlags VEncTier4DeathclawMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4DeathclawMed50 == 0
+	SetLeveledListFlags VEncTier4DeathclawMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4DeathclawMed75 == 0
+	SetLeveledListFlags VEncTier4DeathclawMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4DeathclawMedNR == 0
+	SetLeveledListFlags VEncTier4DeathclawMedNR 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncDeathclawTier1 == 0
+	SetLeveledListFlags VEncDeathclawTier1 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncDeathclawTier1Cells == 0
+	SetLeveledListFlags VEncDeathclawTier1Cells 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3DeathclawSmall == 0
+	SetLeveledListFlags VEncTier3DeathclawSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3DeathclawSmall30 == 0
+	SetLeveledListFlags VEncTier3DeathclawSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3DeathclawSmall50 == 0
+	SetLeveledListFlags VEncTier3DeathclawSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3DeathclawSmall75 == 0
+	SetLeveledListFlags VEncTier3DeathclawSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireGeckoSmall == 0
+	SetLeveledListFlags VEncTier3FireGeckoSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireGeckoSmall30 == 0
+	SetLeveledListFlags VEncTier3FireGeckoSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireGeckoSmall50 == 0
+	SetLeveledListFlags VEncTier3FireGeckoSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3FireGeckoSmall75 == 0
+	SetLeveledListFlags VEncTier3FireGeckoSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GoldenGeckoMed == 0
+	SetLeveledListFlags VEncTier3GoldenGeckoMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GoldenGeckoMed30 == 0
+	SetLeveledListFlags VEncTier3GoldenGeckoMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GoldenGeckoMed50 == 0
+	SetLeveledListFlags VEncTier3GoldenGeckoMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GoldenGeckoMed75 == 0
+	SetLeveledListFlags VEncTier3GoldenGeckoMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4FireGeckoMed == 0
+	SetLeveledListFlags VEncTier4FireGeckoMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4FireGeckoMed30 == 0
+	SetLeveledListFlags VEncTier4FireGeckoMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4FireGeckoMed50 == 0
+	SetLeveledListFlags VEncTier4FireGeckoMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4FireGeckoMed75 == 0
+	SetLeveledListFlags VEncTier4FireGeckoMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncFireGeckoTier1 == 0
+	SetLeveledListFlags VEncFireGeckoTier1 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncFireGeckoTier1Cells == 0
+	SetLeveledListFlags VEncFireGeckoTier1Cells 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GeckoSmall == 0
+	SetLeveledListFlags VEncTier1GeckoSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GeckoSmall30 == 0
+	SetLeveledListFlags VEncTier1GeckoSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GeckoSmall50 == 0
+	SetLeveledListFlags VEncTier1GeckoSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GeckoSmall75 == 0
+	SetLeveledListFlags VEncTier1GeckoSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GeckoMed == 0
+	SetLeveledListFlags VEncTier2GeckoMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GeckoMed30 == 0
+	SetLeveledListFlags VEncTier2GeckoMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GeckoMed50 == 0
+	SetLeveledListFlags VEncTier2GeckoMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GeckoMed75 == 0
+	SetLeveledListFlags VEncTier2GeckoMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GoldenGeckoSmall == 0
+	SetLeveledListFlags VEncTier2GoldenGeckoSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GoldenGeckoSmall30 == 0
+	SetLeveledListFlags VEncTier2GoldenGeckoSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GoldenGeckoSmall50 == 0
+	SetLeveledListFlags VEncTier2GoldenGeckoSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GoldenGeckoSmall75 == 0
+	SetLeveledListFlags VEncTier2GoldenGeckoSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteDenMother == 0
+	SetLeveledListFlags VEncTier1CoyoteDenMother 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteDenMother50 == 0
+	SetLeveledListFlags VEncTier1CoyoteDenMother50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteDenMotherPers == 0
+	SetLeveledListFlags VEncTier1CoyoteDenMotherPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteMed == 0
+	SetLeveledListFlags VEncTier1CoyoteMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteMed30 == 0
+	SetLeveledListFlags VEncTier1CoyoteMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteMed50 == 0
+	SetLeveledListFlags VEncTier1CoyoteMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteMed75 == 0
+	SetLeveledListFlags VEncTier1CoyoteMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteMedPers == 0
+	SetLeveledListFlags VEncTier1CoyoteMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteSmall == 0
+	SetLeveledListFlags VEncTier1CoyoteSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteSmall30 == 0
+	SetLeveledListFlags VEncTier1CoyoteSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteSmall50 == 0
+	SetLeveledListFlags VEncTier1CoyoteSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1CoyoteSmall75 == 0
+	SetLeveledListFlags VEncTier1CoyoteSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogLarge == 0
+	SetLeveledListFlags VEncTier1DogLarge 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogLarge30 == 0
+	SetLeveledListFlags VEncTier1DogLarge30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogLarge50 == 0
+	SetLeveledListFlags VEncTier1DogLarge50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogLarge75 == 0
+	SetLeveledListFlags VEncTier1DogLarge75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildLarge == 0
+	SetLeveledListFlags VEncTier1DogWildLarge 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildLarge30 == 0
+	SetLeveledListFlags VEncTier1DogWildLarge30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildLarge50 == 0
+	SetLeveledListFlags VEncTier1DogWildLarge50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildLarge75 == 0
+	SetLeveledListFlags VEncTier1DogWildLarge75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2DogViciousMed == 0
+	SetLeveledListFlags VEncTier2DogViciousMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2DogViciousMed30 == 0
+	SetLeveledListFlags VEncTier2DogViciousMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2DogViciousMed50 == 0
+	SetLeveledListFlags VEncTier2DogViciousMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2DogViciousMed75 == 0
+	SetLeveledListFlags VEncTier2DogViciousMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogMed == 0
+	SetLeveledListFlags VEncTier1DogMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogMed30 == 0
+	SetLeveledListFlags VEncTier1DogMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogMed50 == 0
+	SetLeveledListFlags VEncTier1DogMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogMed75 == 0
+	SetLeveledListFlags VEncTier1DogMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildMed == 0
+	SetLeveledListFlags VEncTier1DogWildMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildMed30 == 0
+	SetLeveledListFlags VEncTier1DogWildMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1DogWildMed75 == 0
+	SetLeveledListFlags VEncTier1DogWildMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GlowingGhoulMedSearchLight == 0
+	SetLeveledListFlags VEncTier2GlowingGhoulMedSearchLight 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GlowingGhoulMedSearchLight50 == 0
+	SetLeveledListFlags VEncTier2GlowingGhoulMedSearchLight50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GlowingGhoulMed == 0
+	SetLeveledListFlags VEncTier3GlowingGhoulMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GlowingGhoulMed50 == 0
+	SetLeveledListFlags VEncTier3GlowingGhoulMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GlowingGhoulMed75 == 0
+	SetLeveledListFlags VEncTier3GlowingGhoulMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier5GlowingGhoulMed == 0
+	SetLeveledListFlags VEncTier5GlowingGhoulMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier5ReaverGhoulMed == 0
+	SetLeveledListFlags VEncTier5ReaverGhoulMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoul == 0
+	SetLeveledListFlags VEncTier1FeralGhoul 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulAMed == 0
+	SetLeveledListFlags VEncTier1FeralGhoulAMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulAMedPers == 0
+	SetLeveledListFlags VEncTier1FeralGhoulAMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulBMed == 0
+	SetLeveledListFlags VEncTier1FeralGhoulBMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulBMedPers == 0
+	SetLeveledListFlags VEncTier1FeralGhoulBMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulMed == 0
+	SetLeveledListFlags VEncTier1FeralGhoulMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1FeralGhoulMedPers == 0
+	SetLeveledListFlags VEncTier1FeralGhoulMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulAMed == 0
+	SetLeveledListFlags VEncTier2FeralGhoulAMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulAMedPers == 0
+	SetLeveledListFlags VEncTier2FeralGhoulAMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulBMed == 0
+	SetLeveledListFlags VEncTier2FeralGhoulBMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulBMedPers == 0
+	SetLeveledListFlags VEncTier2FeralGhoulBMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMed == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMed30 == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMed50 == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMedPers == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMedPers 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMedSearchLight == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMedSearchLight 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2FeralGhoulMedSearchLight50 == 0
+	SetLeveledListFlags VEncTier2FeralGhoulMedSearchLight50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags FFSuperMutantRandom == 0
+	SetLeveledListFlags FFSuperMutantRandom 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier4SupermutantMelee50 == 0
+	SetLeveledListFlags VEncTier4SupermutantMelee50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VarSupermutant1Melee == 0
+	SetLeveledListFlags VarSupermutant1Melee 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VarSupermutant2Melee == 0
+	SetLeveledListFlags VarSupermutant2Melee 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VarSupermutant3Melee == 0
+	SetLeveledListFlags VarSupermutant3Melee 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncGiantMantisTier1 == 0
+	SetLeveledListFlags VEncGiantMantisTier1 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncGiantRatTier2 == 0
+	SetLeveledListFlags VEncGiantRatTier2 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncGiantRatTier3RatCave == 0
+	SetLeveledListFlags VEncGiantRatTier3RatCave 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2MoleRatLarge == 0
+	SetLeveledListFlags VEncTier2MoleRatLarge 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2MoleRatLarge30 == 0
+	SetLeveledListFlags VEncTier2MoleRatLarge30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2MoleRatLarge50 == 0
+	SetLeveledListFlags VEncTier2MoleRatLarge50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2MoleRatLarge75 == 0
+	SetLeveledListFlags VEncTier2MoleRatLarge75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3LakelurkMed == 0
+	SetLeveledListFlags VEncTier3LakelurkMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3LakelurkMed30 == 0
+	SetLeveledListFlags VEncTier3LakelurkMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3LakelurkMed50 == 0
+	SetLeveledListFlags VEncTier3LakelurkMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3LakelurkMed75 == 0
+	SetLeveledListFlags VEncTier3LakelurkMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2CentaurMed == 0
+	SetLeveledListFlags VEncTier2CentaurMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2CentaurMed30 == 0
+	SetLeveledListFlags VEncTier2CentaurMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2CentaurMed50 == 0
+	SetLeveledListFlags VEncTier2CentaurMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2CentaurMed75 == 0
+	SetLeveledListFlags VEncTier2CentaurMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CentaurEvolvedMed == 0
+	SetLeveledListFlags VEncTier3CentaurEvolvedMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CentaurEvolvedMed30 == 0
+	SetLeveledListFlags VEncTier3CentaurEvolvedMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CentaurEvolvedMed50 == 0
+	SetLeveledListFlags VEncTier3CentaurEvolvedMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3CentaurEvolvedMed75 == 0
+	SetLeveledListFlags VEncTier3CentaurEvolvedMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GiantMantisSmall == 0
+	SetLeveledListFlags VEncTier1GiantMantisSmall 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GiantMantisSmall30 == 0
+	SetLeveledListFlags VEncTier1GiantMantisSmall30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GiantMantisSmall50 == 0
+	SetLeveledListFlags VEncTier1GiantMantisSmall50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1GiantMantisSmall75 == 0
+	SetLeveledListFlags VEncTier1GiantMantisSmall75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GiantMantisMed == 0
+	SetLeveledListFlags VEncTier2GiantMantisMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GiantMantisMed30 == 0
+	SetLeveledListFlags VEncTier2GiantMantisMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GiantMantisMed50 == 0
+	SetLeveledListFlags VEncTier2GiantMantisMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier2GiantMantisMed75 == 0
+	SetLeveledListFlags VEncTier2GiantMantisMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1RadroachMed == 0
+	SetLeveledListFlags VEncTier1RadroachMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1RadroachMed30 == 0
+	SetLeveledListFlags VEncTier1RadroachMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1RadroachMed50 == 0
+	SetLeveledListFlags VEncTier1RadroachMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1RadroachMed75 == 0
+	SetLeveledListFlags VEncTier1RadroachMed75 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier1RadroachMedNR == 0
+	SetLeveledListFlags VEncTier1RadroachMedNR 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GiantRadscorpionMed == 0
+	SetLeveledListFlags VEncTier3GiantRadscorpionMed 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GiantRadscorpionMed30 == 0
+	SetLeveledListFlags VEncTier3GiantRadscorpionMed30 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GiantRadscorpionMed50 == 0
+	SetLeveledListFlags VEncTier3GiantRadscorpionMed50 1
+	set iNRCount to iNRCount + 1
+endif
+if GetLeveledListFlags VEncTier3GiantRadscorpionMed75 == 0
+	SetLeveledListFlags VEncTier3GiantRadscorpionMed75 1
+	set iNRCount to iNRCount + 1
+endif
+PrintToConsole "NotRob MoMod list flags: %.0f of 166 lists now mix in the new creatures" iNRCount

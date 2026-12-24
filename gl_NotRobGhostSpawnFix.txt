@@ -1,0 +1,5 @@
+; NotRob - unkillable spawn fix for NVForever 0.9.2. Runs after every save load.
+; Why: the 30/50/75 percent spawn lists hold an invisible "no spawn" creature flagged Is Ghost. When a list has entries
+; of different levels (Monster Mod adds some), NVForever can draw a real enemy but check shots against that ghost,
+; so nothing hits it. This clears Is Ghost on the placeholder (flags high word 0x2040 -> 0x0040). Delete this file to undo.
+SetActorBaseFlagsHigh 64 VCrILikeOblivionChancedSpawns
