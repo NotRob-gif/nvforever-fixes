@@ -54,4 +54,4 @@ There are no game files or other people's mod files here. You need your own copi
 
 The mods belong to the people who made them: Monster Mod and Monster Mod Lite, Another Millenia, CONELRAD 640-1240, Beyond Boulder Dome, A World of Pain, The Frontier, and Tale of Two Wastelands. NVForever is by LootJunkieAzza and its contributors.
 
-Made with Claude.
+Made by Jacob Borton with assistance from Claude.
