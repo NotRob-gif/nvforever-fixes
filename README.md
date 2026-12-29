@@ -2,12 +2,21 @@
 
 I troubleshoot [NVForever](https://github.com/LootJunkieAzza/NVForever) in split screen with [Tale of Two Wastelands](https://taleoftwowastelands.com/) (TTW) and Mod Organizer 2 (MO2). These notes and tools come from my Windows setup on NVForever 0.9.2. Check the version before applying a workaround. Newer builds may already include a fix.
 
+## Fixes merged into NVForever
+
+Both were merged in December 2026 and came out of my report in [#10087](https://github.com/LootJunkieAzza/NVForever/issues/10087). I wrote them with Claude and OpenAI Codex.
+
+| My pull request | What it changes |
+| --- | --- |
+| [#10096 · Pause before radio songs](https://github.com/LootJunkieAzza/NVForever/pull/10096) | Reads an MP3's length from its header when it has one, instead of decoding the whole song first. In a test outside the game, checking 55 real songs took about 0.05 ms each instead of about 220 ms. |
+| [#10097 · World Map button press](https://github.com/LootJunkieAzza/NVForever/pull/10097) | After you confirm fast travel with A, hides that press from mod scripts until you let go. It can no longer also trigger something like getting into a parked car. |
+
 ## Reports to NVForever
 
 | My report and diagnosis | Upstream work |
 | --- | --- |
 | [#9839 · Iron sights drift during early fire](https://github.com/LootJunkieAzza/NVForever/issues/9839). I reproduced the timing problem, tested a local patch and proposed waiting for the sights to finish rising before saving the pose. | drac38 reproduced the bug and implemented the [merged fix in #9859](https://github.com/LootJunkieAzza/NVForever/pull/9859). |
-| [#9842 · Replacement animations fail to load](https://github.com/LootJunkieAzza/NVForever/issues/9842). I traced the invisible launcher to exact filename matching and tested a workaround with 238 animation files. | flAMeDev96 opened [#10028](https://github.com/LootJunkieAzza/NVForever/pull/10028) to address clip lookup in the engine. |
+| [#9842 · Replacement animations fail to load](https://github.com/LootJunkieAzza/NVForever/issues/9842). I traced the invisible launcher to exact filename matching and tested a workaround with 238 animation files. | flAMeDev96 implemented the [merged fix in #10028](https://github.com/LootJunkieAzza/NVForever/pull/10028). |
 
 ## Split-screen test results
 
