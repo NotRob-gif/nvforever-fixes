@@ -1,0 +1,15 @@
+scn NFCarHoldFn
+; NotRob: holds player 1's fighting, crouching and prompts while in the car (not player 2's).
+; Not his movement: that lock takes the compass and the health bar off the screen, so the drive script holds his walking.
+array_var aNFPick
+Begin Function { }
+	if NFCarMateQ.iSideKept == 2
+		DisablePlayerControlsAlt 0 0 1 0 0 1 1
+		Return
+	endif
+	if GetPlayerControlsDisabled 1 0 0 0 0 0 0
+		; a save made in the car before this
+		EnablePlayerControls 1 0 0 0 0 0 0
+	endif
+	DisablePlayerControls 0 0 1 0 0 1 1
+End

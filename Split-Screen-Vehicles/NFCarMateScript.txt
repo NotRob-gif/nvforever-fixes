@@ -1,0 +1,1587 @@
+scn NFCarMateScript
+; NotRob: the car keys. Equip them (Pip-Boy, Apparel, or a hotkey) to call a car or put it away;
+; they come off again at once.
+array_var aNFPick
+int iStart
+float fTick
+int iWorn
+int iUse
+int iMenu
+int iType
+int iLast
+int iNear
+int iTry
+int iHalf
+int iOk
+int iBtn
+ref rBase
+ref rCar
+ref rOut
+ref rC1
+ref rC2
+ref rC3
+ref rC4
+ref rC5
+ref rC6
+ref rC7
+float fPX
+float fPY
+float fPZ
+float fA
+float fS
+float fC
+float fX
+float fY
+float fZ
+float fZA
+float fZB
+float fQX
+float fQY
+float fQZ
+float fRX
+float fRY
+float fRZ
+float fDist
+float fTurn
+
+; the other player: milestone 2, player 2 rides in the car player 1 drives
+int iSide
+float fSideT
+float fDt
+ref rLocked
+ref rPBase
+ref rHim
+float fHimT
+int iHimIn
+float fHimS
+array_var aList
+int iN
+int iI
+ref rAct
+ref rO
+float fScan
+ref rG
+ref rGB
+ref rG1
+ref rG2
+ref rG3
+ref rG4
+ref rG5
+ref rG6
+ref rG7
+float fTX
+float fTY
+float fTZ
+float fTH
+float fLX
+float fLY
+float fLZ
+float fLH
+float fVX
+float fVY
+float fVH
+float fAge
+float fDX
+float fDY
+float fK
+float fEX
+float fEY
+float fEH
+float fCX
+float fCY
+float fCZ
+float fCH
+float fHide
+float fGF
+float fGB
+float fGL
+float fGR
+float fPi
+float fRo
+float fFX
+float fFY
+float fFZ
+float fNX
+float fNY
+float fNZ
+float fN
+float fR0X
+float fR0Y
+float fR0Z
+float fRX2
+float fAX
+float fAY
+float fAZ
+int iRide
+int iBtnA
+float fRideT
+float fSX
+float fSY
+float fHX
+float fHY
+float fSp
+float fLook
+float fTilt
+float fCam
+float fWant
+float fKX
+float fKY
+float fKZ
+int iFirst
+int iSnd
+int iSndWant
+float fSndT
+ref rS1
+ref rS2
+ref rS3
+float fErX
+float fErY
+float fErH
+
+; milestone 3: player 2 drives, and whoever sits beside the driver takes the wheel when he gets out
+ref rY
+ref rW
+ref rCand
+ref rPick
+int iHD
+int iGD
+int iStay
+int iNearO
+int iSideKept
+int iWheel
+ref rSrc
+int iSeat
+int iHold
+int iYB
+float fCandT
+float fSeek
+float fHDT
+float fGDT
+float fYX
+float fYY
+float fYZ
+float fYH
+float fYVX
+float fYVY
+float fYS
+float fYRest
+float fYLift
+float fYOX
+float fYOY
+float fYSpin
+float fYTurn
+float fYRam
+float fLongA
+float fSideA
+float fWheelT
+float fHimX
+float fHimY
+float fHimZ
+float fLiftT
+float fHimL
+float fHimV
+
+Begin GameMode
+
+	set fDt to GameGetSecondsPassed
+	if fDt > 0.05
+		set fDt to 0.05
+	elseif fDt < 0.002
+		set fDt to 0.002
+	endif
+	if GetGameLoaded
+		; nothing of a ride outlives a loaded game
+		if iRide
+			SetCameraTranslate 0
+			EnablePlayerControlsAlt 1 1 1 1 1 1 1
+			EnablePlayerControls 1 1 1 1 1 1 1
+			ToggleImmortalMode 0
+			Player.SetNifBlockFlag "Scene Root" 0 0 1
+			set iRide to 0
+		endif
+		if rG
+			rG.Disable
+			set rG to 0
+		endif
+		if rY && iSideKept == 1
+			rY.Unlock
+		endif
+		set rY to 0
+		set rW to 0
+		set rCand to 0
+		set iHD to 0
+		set iGD to 0
+		set iStay to 0
+		set rO to 0
+		set rHim to 0
+		set iHimIn to 0
+		set fHimS to 0
+		set fHimT to 0
+		set iSide to 0
+		set fSideT to 0
+		set iSnd to 0
+	endif
+
+	set fTick to fTick + fDt
+	if fTick > 2
+		set fTick to 0
+		if Player.GetItemCount NFCarKeys == 0
+			Player.AddItem NFCarKeys 1
+			if iStart == 0
+				set iStart to 1
+				MessageEx "Car Keys are in your Pip-Boy under Apparel. Equip them to call a car or put it away. They can go on a hotkey."
+			endif
+		endif
+	endif
+
+	if Player.GetEquipped NFCarKeys
+		if iWorn == 0
+			set iWorn to 1
+			set iUse to 1
+		endif
+		Player.UnequipItem NFCarKeys 0 1
+	else
+		set iWorn to 0
+	endif
+
+	if iUse
+		set iUse to 0
+		if iSide == 2
+			MessageEx "Only player 1 can call a car for now."
+		elseif TFDCDriveQ.iActivated || TFDCControllerQ.iMountCounter
+			MessageEx "Get out of the car first."
+		elseif Player.IsInInterior
+			MessageEx "You can't call a car inside."
+		else
+			set iNear to 0
+			if rOut
+				if rOut.GetDisabled == 0 && rOut.GetParentWorldspace == Player.GetParentWorldspace
+					if rOut.GetDistance Player < 2500
+						set iNear to 1
+					endif
+				endif
+			endif
+			if iNear && iHD && rOut == rY
+				MessageEx "Your partner is driving it."
+			elseif iNear
+				rOut.Disable
+				set rOut to 0
+				MessageEx "Car put away. Crouch when you use the keys to pick a different one."
+			elseif iLast == 0 || Player.IsSneaking
+				MessageBoxEx "Which one?|Buggy|Hotrod|Old Car|Delivery Van|Firetruck|Hermes|Road Rampager|Never mind"
+				set iMenu to 1
+			else
+				set iType to iLast
+			endif
+		endif
+	endif
+
+	if iMenu
+		set iBtn to GetButtonPressed
+		if iBtn >= 0
+			set iMenu to 0
+			if iBtn < 7
+				set iType to iBtn + 1
+			endif
+		endif
+	endif
+
+	if iType
+		set rCar to 0
+		if iType == 1
+			set rBase to TFDCBuggy
+			set rCar to rC1
+		elseif iType == 2
+			set rBase to TFDCHotrod
+			set rCar to rC2
+		elseif iType == 3
+			set rBase to TFDCOldCar
+			set rCar to rC3
+		elseif iType == 4
+			set rBase to TFDCVanA
+			set rCar to rC4
+		elseif iType == 5
+			set rBase to TFDCFiretruck
+			set rCar to rC5
+		elseif iType == 6
+			set rBase to TFDCHermes
+			set rCar to rC6
+		else
+			set rBase to TFDCRampager
+			set rCar to rC7
+		endif
+
+		; a clear, fairly level spot: ahead first, then further round
+		set fPX to Player.GetPos X
+		set fPY to Player.GetPos Y
+		set fPZ to Player.GetPos Z
+		set fQZ to fPZ + 90
+		set iOk to 0
+		set iTry to 0
+		while iTry < 8 && iOk == 0
+			set iHalf to (iTry + 1) / 2
+			set fTurn to iHalf * 45
+			if iHalf * 2 == iTry
+				set fTurn to -fTurn
+			endif
+			set fA to Player.GetAngle Z + fTurn
+			set fS to fsin fA
+			set fC to fcos fA
+			GetPointRayCastPos fPX fPY fQZ 0 fA fRX fRY fRZ 8 480
+			set fDist to fsqrt ((fRX - fPX) * (fRX - fPX) + (fRY - fPY) * (fRY - fPY))
+			if fDist > 440
+				set fX to fPX + fS * 320
+				set fY to fPY + fC * 320
+				set fQZ to fPZ + 160
+				GetPointRayCastPos fX fY fQZ -90 0 fRX fRY fZ 8 420
+				; the car stands side-on: its ends are to the left and right of the way there
+				set fQX to fX + fC * 120
+				set fQY to fY - fS * 120
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fZA 8 420
+				set fQX to fX - fC * 120
+				set fQY to fY + fS * 120
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fZB 8 420
+				if fZ > fPZ - 140 && fZ < fPZ + 120 && fZA - fZ < 60 && fZA - fZ > -60 && fZB - fZ < 60 && fZB - fZ > -60
+					set iOk to 1
+				endif
+				set fQZ to fPZ + 90
+			endif
+			set iTry to iTry + 1
+		loop
+
+		if iOk
+			if rOut
+				rOut.Disable
+			endif
+			if rCar
+				if rCar.GetDead
+					set rCar to 0
+				endif
+			endif
+			if rCar
+				rCar.MoveTo Player
+				rCar.Enable
+			else
+				set rCar to Player.PlaceAtMe rBase 1
+			endif
+			set fTurn to fA - 90
+			rCar.SetPos X fX
+			rCar.SetPos Y fY
+			rCar.SetPos Z fZ
+			rCar.SetAngle Z fTurn
+			set rOut to rCar
+			set iLast to iType
+			if iType == 1
+				set rC1 to rCar
+			elseif iType == 2
+				set rC2 to rCar
+			elseif iType == 3
+				set rC3 to rCar
+			elseif iType == 4
+				set rC4 to rCar
+			elseif iType == 5
+				set rC5 to rCar
+			elseif iType == 6
+				set rC6 to rCar
+			else
+				set rC7 to rCar
+			endif
+		else
+			MessageEx "There's no room for a car here. Try somewhere more open."
+		endif
+		set iType to 0
+	endif
+
+
+	;================================================================ whose copy of the game this is
+	; player 2's copy of a split-screen game cannot lock its own controls: that tells it apart
+	set fSideT to fSideT - fDt
+	if fSideT <= 0 && iRide == 0 && TFDCDriveQ.iActivated == 0
+		set fSideT to 5
+		if GetPlayerControlsDisabled 0 0 0 0 0 1 0 == 0
+			DisablePlayerControls 0 0 0 0 0 1 0
+			if GetPlayerControlsDisabled 0 0 0 0 0 1 0
+				EnablePlayerControls 0 0 0 0 0 1 0
+				set iSide to 1
+			else
+				set iSide to 2
+			endif
+			set iSideKept to iSide
+		endif
+	endif
+	set iBtn to IsButtonPressed 4096 || IsControlPressed 5
+
+
+	if iSide == 1
+		;================================================================ player 1's copy
+		;-------------------------------------------- the other player's figure here
+		; (GetFormRefs goes through every reference there is: 50 ms. The loaded actors are enough, and not often.)
+		if rHim
+			if rHim.GetDisabled
+				set rHim to 0
+				if fHimT > 1
+					set fHimT to 1
+				endif
+			endif
+		endif
+		set fHimT to fHimT - fDt
+		set fLiftT to fLiftT - fDt
+		if fLiftT <= 0
+			set fLiftT to 1
+			if rHim && iHimIn
+				rHim.SetNifBlockFlag "Scene Root" 0 1
+			endif
+		endif
+		if fHimT <= 0
+			set fHimT to 4
+			set rPBase to Player.GetBaseObject
+			set rAct to 0
+			set rSrc to 0
+			let aList := GetActorsByProcessingLevel 0
+			if aList
+				set iN to ar_size aList
+				set iI to 0
+				while iI < iN && rSrc == 0
+					let rAct := aList[iI]
+					if rAct != Player
+						if rAct.GetBaseObject == rPBase
+							set rSrc to rAct
+						endif
+					endif
+					set iI to iI + 1
+				loop
+			endif
+			let aList := ar_Null
+			if rSrc != rHim
+				set rHim to rSrc
+				set iHimIn to 0
+				set fHimS to 0
+			endif
+			if rHim
+				set fHimT to 12
+			endif
+		endif
+
+		;-------------------------------------------- the car player 1 drives
+		; a lock on the car tells player 2's copy that player 1 drives it (locks are copied over)
+		if TFDCDriveQ.iActivated
+			if rLocked != TFDCDriveQ.vehicleRef
+				if rLocked
+					rLocked.Unlock
+				endif
+				set rLocked to TFDCDriveQ.vehicleRef
+			endif
+			if rLocked.GetLocked == 0
+				rLocked.Lock 11
+			endif
+		elseif rLocked
+			rLocked.Unlock
+			set rLocked to 0
+		endif
+
+		;-------------------------------------------- his figure is not drawn while he sits in a car
+		set iHold to 0
+		if rHim
+			if iHD && iHD < 4
+				set iHold to 1
+				set fHimS to 1
+			elseif TFDCDriveQ.iActivated && rLocked
+				; he is seen late, so the faster the car the further back he seems to be
+				set fDist to 190 + 25 * (abs TFDCDriveQ.fNFV)
+				if iHimIn
+					set fDist to fDist + 80
+				endif
+				if rHim.GetDistance rLocked < fDist
+					set iHold to 1
+				endif
+			else
+				set fHimS to 0
+			endif
+			if iHold
+				set fHimS to fHimS + fDt
+			else
+				set fHimS to fHimS - 3 * fDt
+			endif
+			if fHimS > 1
+				set fHimS to 1
+				if iHimIn == 0
+					set iHimIn to 1
+					rHim.SetNifBlockFlag "Scene Root" 0 1
+				endif
+			elseif fHimS < 0
+				set fHimS to 0
+				if iHimIn
+					set iHimIn to 0
+					rHim.SetNifBlockFlag "Scene Root" 0 0
+				endif
+			endif
+		endif
+
+		;-------------------------------------------- the car player 2 drives
+		; his copy lifts him 30 units up in the middle of an empty car to ask for the wheel, and does it again
+		; at rest to give it back: nobody on foot hangs there
+		if iHD == 0
+			if rHim
+				if rCand
+					set fDX to rHim.GetPos X - rCand.GetPos X
+					set fDY to rHim.GetPos Y - rCand.GetPos Y
+					set fK to rHim.GetPos Z - rCand.GetPos Z
+					if fDX > -24 && fDX < 24 && fDY > -24 && fDY < 24 && fK > 19 && fK < 43
+						set fCandT to fCandT + fDt
+						if fCandT > 0.09 && rCand != rLocked
+							set rY to rCand
+							set rCand to 0
+							rY.Lock 12
+							rY.PlaySound3D TFDCEngineStart
+							set iHD to 1
+							set fHDT to 0
+							set fYX to rY.GetPos X
+							set fYY to rY.GetPos Y
+							set fYZ to rY.GetPos Z
+							set fYH to rY.GetAngle Z
+							set fYRest to fYZ
+							set fYVX to 0
+							set fYVY to 0
+							set fYS to 0
+							set fYLift to 0
+							set fYOX to 0
+							set fYOY to 0
+							set fYTurn to 0
+							set iYB to 0
+							set fPi to 0
+							set fRo to 0
+							set rPick to rY
+						endif
+					else
+						set rCand to 0
+					endif
+				else
+					set fSeek to fSeek - fDt
+					set fDX to rHim.GetPos X - fHimX
+					set fDY to rHim.GetPos Y - fHimY
+					set fK to rHim.GetPos Z
+					if fDX > 40 || fDX < -40 || fDY > 40 || fDY < -40 || fK < fHimZ
+						; on his way: remember where he is
+						set fHimX to fHimX + fDX
+						set fHimY to fHimY + fDY
+						set fHimZ to fK
+					else
+						set fHimZ to fHimZ + 12 * fDt
+					endif
+					; hanging still, not on his way up or down in a jump
+					set fHimV to (fK - fHimL) / fDt
+					set fHimL to fK
+					set fK to fK - fHimZ
+					if fK > 12 && fK < 80 && fSeek <= 0 && fHimV > -45 && fHimV < 45
+						set fSeek to 0.12
+						set fCandT to 0
+						let aList := GetActorsByProcessingLevel 0
+						if aList
+							set iN to ar_size aList
+							set iI to 0
+							while iI < iN && rCand == 0
+								let rAct := aList[iI]
+								if rAct != rHim && rAct != Player
+									if rAct.GetDistance rHim < 60
+										if IsRefInList TFDCVehiclesList rAct > -1
+											if rAct.GetDead == 0 && rAct.GetDisabled == 0
+												set rCand to rAct
+											endif
+										endif
+									endif
+								endif
+								set iI to iI + 1
+							loop
+						endif
+						let aList := ar_Null
+					endif
+				endif
+			endif
+		else
+			set fHDT to fHDT + fDt
+			if iHD < 4
+				if rHim == 0
+					set iHD to 5
+				elseif rHim.GetDisabled || rY.GetDisabled || rY.GetDead
+					set iHD to 5
+				endif
+			endif
+
+			if iHD < 4
+				set fTX to rHim.GetPos X
+				set fTY to rHim.GetPos Y
+				set fTZ to rHim.GetPos Z
+				if iHD == 1
+					; he has the wheel once he is down in the seat again
+					set fYOX to fYX - fTX
+					set fYOY to fYY - fTY
+					if fTZ - fYRest < 14 || fHDT > 3
+						set iHD to 2
+						set fHDT to 0
+						set fLX to fTX
+						set fLY to fTY
+					endif
+				else
+					set fDX to fTX - fLX
+					set fDY to fTY - fLY
+					set fLX to fTX
+					set fLY to fTY
+					if fDX > 700 || fDX < -700 || fDY > 700 || fDY < -700
+						; fast travel: the car goes with him
+						set fYVX to 0
+						set fYVY to 0
+						set fYZ to fTZ
+						set fYRest to fTZ
+					else
+						set fK to 22 * fDt
+						if fK > 1
+							set fK to 1
+						endif
+						set fYVX to fYVX + (fDX / fDt - fYVX) * fK
+						set fYVY to fYVY + (fDY / fDt - fYVY) * fK
+					endif
+					set fYS to fsqrt (fYVX * fYVX + fYVY * fYVY)
+
+					; at rest and lifted: he gives the wheel back
+					if fYS > 45 || fTZ < fYRest
+						set fYRest to fTZ
+						set fYLift to 0
+					else
+						set fYRest to fYRest + 12 * fDt
+						set fK to fTZ - fYRest
+						if fK > 19 && fK < 43 && fYS < 25
+							set fYLift to fYLift + fDt
+							if fYLift > 0.09
+								set iHD to 5
+							endif
+						else
+							set fYLift to 0
+						endif
+					endif
+
+					; the car points the way it goes, or away from it in reverse
+					set fTurn to 0
+					if fYS > 40
+						set fWant to fAtan2 fYVX fYVY
+						set fTurn to fWant - fYH
+						if fTurn > 180
+							set fTurn to fTurn - 360
+						elseif fTurn < -180
+							set fTurn to fTurn + 360
+						endif
+						if fTurn > 180
+							set fTurn to fTurn - 360
+						elseif fTurn < -180
+							set fTurn to fTurn + 360
+						endif
+						if iYB
+							if fTurn < 75 && fTurn > -75
+								set iYB to 0
+							endif
+						elseif fTurn > 115 || fTurn < -115
+							set iYB to 1
+						endif
+						if iYB
+							if fTurn > 0
+								set fTurn to fTurn - 180
+							else
+								set fTurn to fTurn + 180
+							endif
+						endif
+					endif
+					set fK to 9 * fDt
+					if fK > 1
+						set fK to 1
+					endif
+					set fWant to fTurn * fK
+					set fSp to 220 * fDt
+					if fWant > fSp
+						set fWant to fSp
+					elseif fWant < -fSp
+						set fWant to -fSp
+					endif
+					set fYH to fYH + fWant
+					if fYH >= 360
+						set fYH to fYH - 360
+					elseif fYH < 0
+						set fYH to fYH + 360
+					endif
+					set fYTurn to fYTurn + (fWant / fDt - fYTurn) * 6 * fDt
+
+					set fK to 1 - 6 * fDt
+					set fYOX to fYOX * fK
+					set fYOY to fYOY * fK
+					set fYX to fTX + fYOX
+					set fYY to fTY + fYOY
+				endif
+
+				; the ground under it
+				set fS to fsin fYH
+				set fC to fcos fYH
+				set fQZ to fYZ + 110
+				set fQX to fYX + fS * 115
+				set fQY to fYY + fC * 115
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGF 8 320
+				set fQX to fYX - fS * 85
+				set fQY to fYY - fC * 85
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGB 8 320
+				set fQX to fYX - fC * 60
+				set fQY to fYY + fS * 60
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGL 8 320
+				set fQX to fYX + fC * 60
+				set fQY to fYY - fS * 60
+				GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGR 8 320
+				set fQZ to fYZ - 200
+				if fGF < fQZ
+					set fGF to fYZ
+				endif
+				if fGB < fQZ
+					set fGB to fYZ
+				endif
+				if fGL < fQZ
+					set fGL to fYZ
+				endif
+				if fGR < fQZ
+					set fGR to fYZ
+				endif
+				; as high as he is, but not lifted with him
+				set fZ to fTZ
+				if iHD == 1 || fYS < 45
+					set fZ to fYRest
+				endif
+				set fK to 16 * fDt
+				if fK > 1
+					set fK to 1
+				endif
+				set fYZ to fYZ + (fZ - fYZ) * fK
+				set fDist to fZ - fYZ
+				if fDist > 120 || fDist < -120
+					set fYZ to fZ
+				endif
+				set fK to 9 * fDt
+				set fWant to fGF - fGB
+				set fWant to fAtan2 fWant 200
+				if fWant > 35
+					set fWant to 35
+				elseif fWant < -35
+					set fWant to -35
+				endif
+				set fPi to fPi + (fWant - fPi) * fK
+				set fWant to fGL - fGR
+				set fWant to fAtan2 fWant 120
+				if fWant > 30
+					set fWant to 30
+				elseif fWant < -30
+					set fWant to -30
+				endif
+				set fRo to fRo + (fWant - fRo) * fK
+
+				rY.SetPos X fYX
+				rY.SetPos Y fYY
+				rY.SetPos Z fYZ
+				rY.SetAngle Z fYH
+				set fK to fYS
+				if iYB
+					set fK to -fYS
+				endif
+				set fYSpin to fYSpin - fK * 57.2958 * fDt / 27
+				if fYSpin < -360
+					set fYSpin to fYSpin + 360
+				elseif fYSpin > 360
+					set fYSpin to fYSpin - 360
+				endif
+				set fWant to fYTurn * 0.4
+				if iYB
+					set fWant to -fWant
+				endif
+				if fWant > 30
+					set fWant to 30
+				elseif fWant < -30
+					set fWant to -30
+				endif
+				set fK to -fRo
+				rY.SetNifBlockRotation "RotControl" fK fPi 0
+				rY.SetNifBlockRotation "SteerFR" 0 0 fWant
+				rY.SetNifBlockRotation "SteerFL" 0 0 fWant
+				rY.SetNifBlockRotation "WheelFR" 0 fYSpin 0
+				rY.SetNifBlockRotation "WheelFL" 0 fYSpin 0
+				rY.SetNifBlockRotation "WheelRR" 0 fYSpin 0
+				rY.SetNifBlockRotation "WheelRL" 0 fYSpin 0
+
+				; running things over: this copy owns them all
+				set fYRam to fYRam + fDt
+				if fYRam > 0.08
+					set fYRam to 0
+					if fYS > 280 && iHD == 2
+						let aList := GetCompassHostiles
+						set iN to ar_size aList
+						set iI to 0
+						while iI < iN
+							let rAct := aList[iI]
+							set iI to iI + 1
+							if rAct == Player || rAct == rY || rAct == rHim
+								continue
+							endif
+							set fDX to rAct.GetPos X - fYX
+							set fDY to rAct.GetPos Y - fYY
+							set fLongA to fDX * fS + fDY * fC
+							set fSideA to fDX * fC - fDY * fS
+							set fK to rAct.GetPos Z - fYZ
+							if iYB
+								set fLongA to -fLongA
+							endif
+							if fLongA > -60 && fLongA < 230 && fSideA > -100 && fSideA < 100 && fK > -110 && fK < 110
+								set fWant to fYS * fYS * 0.000143
+								rAct.DamageAV Health fWant
+								if rAct.GetAV Health <= 0
+									rAct.KillActor Player
+								endif
+								set fWant to fYS * 0.0157
+								rY.PushActorAway rAct fWant
+							endif
+						loop
+						let aList := ar_Null
+					endif
+				endif
+			endif
+
+			if iHD == 5
+				; he gave it back, or he is gone
+				rY.Unlock
+				rY.PlaySound3D TFDCEngineDisengage
+				set iHD to 4
+				set fHDT to 0
+				set fYVX to 0
+				set fYVY to 0
+				set fYS to 0
+				if iRide == 1
+					set iRide to 2
+					set rW to rY
+					set fWheelT to 0
+				endif
+			elseif iHD == 4
+				; ready for the next one when he has left the seat
+				set iHold to 0
+				if rHim
+					set fDX to rHim.GetPos X - fYX
+					set fDY to rHim.GetPos Y - fYY
+					if fDX > -45 && fDX < 45 && fDY > -45 && fDY < 45 && fHDT < 2.5
+						set iHold to 1
+					endif
+				endif
+				if iHold == 0
+					set iHD to 0
+					set rY to 0
+					set rCand to 0
+				endif
+			endif
+		endif
+
+		; where the car is, for riding along in it and for its engine
+		if iHD || iRide == 2
+			set fCX to fYX
+			set fCY to fYY
+			set fCZ to fYZ
+			set fCH to fYH
+			set fVX to fYVX
+			set fVY to fYVY
+			set fErX to 0
+			set fErY to 0
+			set fS to fsin fCH
+			set fC to fcos fCH
+		endif
+
+	elseif iSide == 2
+		;================================================================ player 2's copy
+		if TFDCDriveQ.iActivated
+			;-------------------------------------------- he drives
+			set fGDT to fGDT + fDt
+			if iGD == 0
+				set iGD to 1
+				set fGDT to 0
+				set iStay to 1
+				set iRide to 0
+				set rY to TFDCDriveQ.vehicleRef
+				set TFDCDriveQ.iNFGuest to 1
+				set TFDCDriveQ.iForceStop to 1
+				if rO && rO != rY
+					rO.SetNifBlockFlag "Scene Root" 0 0
+					rO.SetNifBlockScale "Base" 1
+				endif
+				if rG == 0 || rO != rY
+					if rG
+						rG.Disable
+						set rG to 0
+					endif
+					set rPick to rY
+				endif
+				set rO to 0
+				set fHide to 0
+				set fCam to 200
+				set fCX to rY.GetPos X
+				set fCY to rY.GetPos Y
+				set fCZ to rY.GetPos Z
+				set fCH to rY.GetAngle Z
+				set fPi to 0
+				set fRo to 0
+			endif
+			if iGD == 1
+				if TFDCDriveQ.iNFInit == 3 || fGDT > 1.5
+					set iGD to 2
+					set fGDT to 0
+				endif
+			elseif iGD == 2
+				; hang in the seat until player 1's copy hands the car over
+				set fDX to rY.GetPos X - Player.GetPos X
+				set fDY to rY.GetPos Y - Player.GetPos Y
+				set fK to rY.GetPos Z + 30 - Player.GetPos Z
+				set fHX to fDX * 6 + 0.01
+				set fHY to fDY * 6
+				set fSp to fK * 8 + 343 * fDt
+				if fSp > 260
+					set fSp to 260
+				elseif fSp < -260
+					set fSp to -260
+				endif
+				Player.SetVelEx fHX fHY fSp
+				Player.ResetFallTime
+				if rY.GetLocked
+					if rY.GetLockLevel == 12
+						set iGD to 3
+						set fGDT to 0
+						set TFDCDriveQ.iForceStop to 0
+					else
+						; player 1 was first
+						set iGD to 6
+					endif
+				elseif fGDT > 3
+					MessageEx "It won't start here. Move the car somewhere more open."
+					set iGD to 6
+				endif
+			elseif iGD == 3
+				if TFDCControllerQ.iDismount
+					set iGD to 4
+					set fGDT to 0
+					set TFDCDriveQ.iForceStop to 1
+				elseif rY.GetLocked == 0 && fGDT > 1
+					; taken back
+					set iGD to 6
+				endif
+			elseif iGD == 4
+				; stop, then hang in the seat again until player 1's copy has let go of the car
+				set TFDCDriveQ.fNFV to 0
+				if fGDT < 0.3
+					set fSX to Player.GetPos X
+					set fSY to Player.GetPos Y
+					set fTZ to Player.GetPos Z
+				else
+					set fDX to fSX - Player.GetPos X
+					set fDY to fSY - Player.GetPos Y
+					set fK to fTZ + 30 - Player.GetPos Z
+					set fHX to fDX * 6 + 0.01
+					set fHY to fDY * 6
+					set fSp to fK * 8 + 343 * fDt
+					if fSp > 260
+						set fSp to 260
+					elseif fSp < -260
+						set fSp to -260
+					endif
+					Player.SetVelEx fHX fHY fSp
+					Player.ResetFallTime
+				endif
+				if rY.GetLocked == 0 || fGDT > 2.5
+					set iStay to 0
+					set iGD to 5
+				endif
+			elseif iGD == 6
+				set iStay to 0
+				if TFDCControllerQ.iMountCounter == 0
+					set TFDCControllerQ.iDismount to 1
+				endif
+			endif
+
+			; the car is drawn where his own body carries it
+			set fCX to TFDCDriveQ.fNFCX
+			set fCY to TFDCDriveQ.fNFCY
+			set fCH to TFDCDriveQ.fNFHead
+			if iGD == 1
+				set fCX to rY.GetPos X
+				set fCY to rY.GetPos Y
+				set fCH to rY.GetAngle Z
+			elseif iGD == 3
+				if fGDT > 0.4
+					set fCZ to TFDCDriveQ.fNFCZ
+				else
+					set fK to (TFDCDriveQ.fNFZF + TFDCDriveQ.fNFZB) * 0.5 - fCZ
+					if fK > -60 && fK < 60
+						set fCZ to fCZ + fK * 10 * fDt
+					endif
+				endif
+			elseif iGD == 4 && fGDT < 0.3
+				set fCZ to TFDCDriveQ.fNFCZ
+			endif
+			set fPi to TFDCDriveQ.fNFPitch + TFDCDriveQ.fNFPitchB
+			set fRo to TFDCDriveQ.fNFRoll - TFDCDriveQ.fNFRollB
+			set fSp to TFDCDriveQ.fNFRealS * 70
+			set fVX to (fsin TFDCDriveQ.fNFDir) * fSp
+			set fVY to (fcos TFDCDriveQ.fNFDir) * fSp
+			set fErX to 0
+			set fErY to 0
+			set fS to fsin fCH
+			set fC to fcos fCH
+
+		else
+			if iGD
+				; he is out: the real car is drawn as usual again
+				set iGD to 0
+				set iStay to 0
+				SetCameraTranslate 0
+				EnablePlayerControlsAlt 1 1 1 1 1 1 1
+				if rY
+					rY.SetNifBlockFlag "Scene Root" 0 0
+					rY.SetNifBlockScale "Base" 1
+				endif
+				if rG
+					rG.Disable
+					set rG to 0
+				endif
+				set rY to 0
+			endif
+
+			;-------------------------------------------- the car player 1 drives
+			set fScan to fScan - fDt
+			if rO
+				if iRide == 2
+					set fWheelT to fWheelT + fDt
+					if fWheelT > 4
+						set iRide to 3
+					endif
+				elseif rO.GetDisabled || rO.GetLocked == 0
+					; player 1 got out: whoever rides along takes the wheel
+					if iRide == 1 && rO.GetDisabled == 0 && rO.GetDead == 0
+						set iRide to 2
+						set rW to rO
+						set fWheelT to 0
+						set TFDCControllerQ.rThisVehicle to rO
+						set TFDCControllerQ.iNFForce to 1
+					else
+						; his car is drawn as usual again
+						rO.SetNifBlockFlag "Scene Root" 0 0
+						rO.SetNifBlockScale "Base" 1
+						if rG
+							rG.Disable
+							set rG to 0
+						endif
+						if iRide
+							set iRide to 3
+						endif
+						set rO to 0
+					endif
+				endif
+			elseif fScan <= 0 || (iBtn && iBtnA == 0)
+				set fScan to 1.5
+				let aList := GetActorsByProcessingLevel 0
+				if aList
+					set iN to ar_size aList
+					set iI to 0
+					while iI < iN && rO == 0
+						let rAct := aList[iI]
+						if rAct.GetLocked
+							if IsRefInList TFDCVehiclesList rAct > -1
+								if rAct.GetLockLevel == 11
+									set rO to rAct
+								endif
+							endif
+						endif
+						set iI to iI + 1
+					loop
+				endif
+				let aList := ar_Null
+				if rO
+					set rPick to rO
+					set fCX to rO.GetPos X
+					set fCY to rO.GetPos Y
+					set fCZ to rO.GetPos Z
+					set fCH to rO.GetAngle Z
+					set fLX to fCX
+					set fLY to fCY
+					set fLZ to fCZ
+					set fLH to fCH
+					set fVX to 0
+					set fVY to 0
+					set fVH to 0
+					set fAge to 0
+					set fPi to 0
+					set fRo to 0
+					set fHide to 0
+				endif
+			endif
+		endif
+	endif
+
+
+	;================================================================ a car's own copy (player 2's screen) and its engine sounds
+	if rPick
+		set rBase to rPick.GetBaseObject
+		set rGB to 0
+		if rBase == TFDCBuggy || rBase == TFDCBuggyUP1 || rBase == TFDCBuggyUP2 || rBase == TFDCBuggyUP3
+			set rGB to NFGhostBuggy
+		elseif rBase == TFDCHotrod
+			set rGB to NFGhostHotrod
+		elseif rBase == TFDCOldCar
+			set rGB to NFGhostOldCar
+		elseif rBase == TFDCVanA || rBase == TFDCVanAUP1 || rBase == TFDCVanAUP2 || rBase == TFDCVanAUP3 || rBase == TFDCOutreachVan
+			set rGB to NFGhostVan
+		elseif rBase == TFDCFiretruck || rBase == TFDCFiretruckUP1 || rBase == TFDCFiretruckUP2 || rBase == TFDCFiretruckUP3 || rBase == TFDCProctorTruck
+			set rGB to NFGhostFiretruck
+		elseif rBase == TFDCHermes
+			set rGB to NFGhostHermes
+		else
+			set rGB to NFGhostRampager
+		endif
+		if rGB == NFGhostRampager
+			set rS1 to TFDCEngineIdle
+			set rS2 to TFDCEngineLow
+			set rS3 to TFDCEnginerHigh
+		elseif rGB == NFGhostFiretruck
+			set rS1 to TFDCEngineIdleB
+			set rS2 to TFDCEnginerHighC
+			set rS3 to TFDCEngineLowB
+		else
+			set rS1 to TFDCEngineIdleB
+			set rS2 to TFDCEngineLowB
+			set rS3 to TFDCEnginerHighB
+		endif
+		SetSoundTraitNumeric rS1 3 -9
+		SetSoundTraitNumeric rS1 2 0
+		SetSoundTraitNumeric rS2 3 -10
+		SetSoundTraitNumeric rS2 2 0
+		SetSoundTraitNumeric rS3 3 -9
+		SetSoundTraitNumeric rS3 2 6
+		if iSide == 2
+			; a copy of the car that moves smoothly here: the real one comes over ten times a second
+			set rG to 0
+			if rGB == NFGhostBuggy
+				set rG to rG1
+			elseif rGB == NFGhostHotrod
+				set rG to rG2
+			elseif rGB == NFGhostOldCar
+				set rG to rG3
+			elseif rGB == NFGhostVan
+				set rG to rG4
+			elseif rGB == NFGhostFiretruck
+				set rG to rG5
+			elseif rGB == NFGhostHermes
+				set rG to rG6
+			else
+				set rG to rG7
+			endif
+			if rG
+				rG.Enable
+			else
+				set rG to Player.PlaceAtMe rGB 1
+				if rGB == NFGhostBuggy
+					set rG1 to rG
+				elseif rGB == NFGhostHotrod
+					set rG2 to rG
+				elseif rGB == NFGhostOldCar
+					set rG3 to rG
+				elseif rGB == NFGhostVan
+					set rG4 to rG
+				elseif rGB == NFGhostFiretruck
+					set rG5 to rG
+				elseif rGB == NFGhostHermes
+					set rG6 to rG
+				else
+					set rG7 to rG
+				endif
+			endif
+		endif
+		set rPick to 0
+	endif
+
+	if iSide == 2
+		if rO
+			;-------------------------------------------- where the car is now, from where it was heard to be
+			set fTX to rO.GetPos X
+			set fTY to rO.GetPos Y
+			set fTZ to rO.GetPos Z
+			set fTH to rO.GetAngle Z
+			set fAge to fAge + fDt
+			set fDX to fTX - fLX
+			set fDY to fTY - fLY
+			set fDist to fTH - fLH
+			if fDist > 180
+				set fDist to fDist - 360
+			elseif fDist < -180
+				set fDist to fDist + 360
+			endif
+			if fDX != 0 || fDY != 0 || fDist != 0
+				if fDX > 500 || fDX < -500 || fDY > 500 || fDY < -500
+					set fCX to fTX
+					set fCY to fTY
+					set fCZ to fTZ
+					set fCH to fTH
+					set fVX to 0
+					set fVY to 0
+					set fVH to 0
+				endif
+				set fLX to fTX
+				set fLY to fTY
+				set fLH to fTH
+				set fAge to 0
+			elseif fAge > 0.25
+				set fVX to 0
+				set fVY to 0
+				set fVH to 0
+			endif
+			; it is heard late and ten times a second: carry on from there at the speed worked out so far, and let
+			; what that is off by correct both the place and the speed little by little
+			set fWant to fAge
+			if fWant > 0.12
+				set fWant to 0.12
+			endif
+			set fWant to fWant + 0.1
+			set fErX to fLX + fVX * fWant - fCX
+			set fErY to fLY + fVY * fWant - fCY
+			set fErH to fLH + fVH * fWant - fCH
+			if fErH > 180
+				set fErH to fErH - 360
+			elseif fErH < -180
+				set fErH to fErH + 360
+			endif
+			set fK to 25 * fDt
+			set fVX to fVX + fErX * fK
+			set fVY to fVY + fErY * fK
+			set fVH to fVH + fErH * fK
+			set fK to 12 * fDt
+			set fCX to fCX + fVX * fDt + fErX * fK
+			set fCY to fCY + fVY * fDt + fErY * fK
+			set fCH to fCH + fVH * fDt + fErH * fK
+			if fCH >= 360
+				set fCH to fCH - 360
+			elseif fCH < 0
+				set fCH to fCH + 360
+			endif
+			set fS to fsin fCH
+			set fC to fcos fCH
+
+			;-------------------------------------------- the ground under it
+			set fQZ to fCZ + 110
+			set fQX to fCX + fS * 115
+			set fQY to fCY + fC * 115
+			GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGF 8 320
+			set fQX to fCX - fS * 85
+			set fQY to fCY - fC * 85
+			GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGB 8 320
+			set fQX to fCX - fC * 60
+			set fQY to fCY + fS * 60
+			GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGL 8 320
+			set fQX to fCX + fC * 60
+			set fQY to fCY - fS * 60
+			GetPointRayCastPos fQX fQY fQZ -90 0 fRX fRY fGR 8 320
+			set fQZ to fCZ - 200
+			if fGF < fQZ
+				set fGF to fCZ
+			endif
+			if fGB < fQZ
+				set fGB to fCZ
+			endif
+			if fGL < fQZ
+				set fGL to fCZ
+			endif
+			if fGR < fQZ
+				set fGR to fCZ
+			endif
+			set fZ to (fGF + fGB) * 0.5
+			; on the ground there, on the ground here; in the air (a hop), as high as heard
+			set fDist to fTZ - fZ
+			if fDist > 60 || fDist < -90
+				set fZ to fTZ
+			endif
+			set fK to 14 * fDt
+			set fCZ to fCZ + (fZ - fCZ) * fK
+			set fDist to fZ - fCZ
+			if fDist > 150 || fDist < -150
+				set fCZ to fZ
+			endif
+			set fK to 9 * fDt
+			set fWant to fGF - fGB
+			set fWant to fAtan2 fWant 200
+			if fWant > 35
+				set fWant to 35
+			elseif fWant < -35
+				set fWant to -35
+			endif
+			set fPi to fPi + (fWant - fPi) * fK
+			set fWant to fGL - fGR
+			set fWant to fAtan2 fWant 120
+			if fWant > 30
+				set fWant to 30
+			elseif fWant < -30
+				set fWant to -30
+			endif
+			set fRo to fRo + (fWant - fRo) * fK
+		endif
+
+		if rG && (rO || iGD)
+			;-------------------------------------------- draw the copy there, the real one not at all
+			set fHide to fHide - fDt
+			if fHide <= 0
+				set fHide to 0.5
+				if rO
+					rO.SetNifBlockFlag "Scene Root" 0 1
+					rO.SetNifBlockScale "Base" 0.001
+				elseif rY
+					rY.SetNifBlockFlag "Scene Root" 0 1
+					rY.SetNifBlockScale "Base" 0.001
+				endif
+			endif
+			set fK to fcos fPi
+			set fFX to fS * fK
+			set fFY to fC * fK
+			set fFZ to fsin fPi
+			set fK to fcos fRo
+			set fR0X to fC * fK
+			set fR0Y to -fS * fK
+			set fR0Z to -1 * (fsin fRo)
+			set fNX to fR0Y * fFZ - fR0Z * fFY
+			set fNY to fR0Z * fFX - fR0X * fFZ
+			set fNZ to fR0X * fFY - fR0Y * fFX
+			set fN to fsqrt (fNX * fNX + fNY * fNY + fNZ * fNZ)
+			set fNX to fNX / fN
+			set fNY to fNY / fN
+			set fNZ to fNZ / fN
+			set fRX2 to fFY * fNZ - fFZ * fNY
+			set fAX to fAtan2 fNY fNZ
+			set fAY to -1 * (fasin fNX)
+			set fAZ to fAtan2 fFX fRX2
+			rG.SetPos X fCX
+			rG.SetPos Y fCY
+			rG.SetPos Z fCZ
+			rG.SetAngle X fAX
+			rG.SetAngle Y fAY
+			rG.SetAngle Z fAZ
+		endif
+	endif
+
+	;================================================================ riding along, on either screen
+	set iNearO to 0
+	set iSeat to 0
+	if iSide == 1
+		if iHD == 2 && TFDCDriveQ.iActivated == 0 && TFDCControllerQ.iMountCounter == 0
+			set iSeat to 1
+		endif
+		if iRide && TFDCDriveQ.iActivated
+			; he has taken the wheel himself
+			set iRide to 0
+			set iWheel to 0
+			SetCameraTranslate 0
+		elseif iRide == 2
+			set fWheelT to fWheelT + fDt
+			if fWheelT > 6
+				set iRide to 3
+			elseif iHD == 0 && iWheel == 0
+				set iWheel to 1
+				set TFDCControllerQ.rThisVehicle to rW
+				set TFDCControllerQ.iNFForce to 1
+			endif
+		endif
+	elseif rO && iGD == 0
+		set iSeat to 1
+	endif
+
+	if iRide == 0
+		if iSeat && Player.GetDead == 0
+			set fPX to Player.GetPos X - fCX
+			set fPY to Player.GetPos Y - fCY
+			set fDist to fsqrt (fPX * fPX + fPY * fPY)
+			if fDist < 330
+				set iNearO to 1
+				if iBtn && iBtnA == 0
+					set iRide to 1
+					set iWheel to 0
+					set fRideT to 0
+					set fCam to 200
+					set iFirst to IsPC1stPerson
+					if iFirst
+						ToggleFirstPerson 0
+					endif
+					if iSide == 1
+						CallAfterFrames 1 NFCarHoldFn
+					else
+						DisablePlayerControlsAlt 0 0 1 0 0 1 1
+					endif
+					ToggleImmortalMode 2
+					Player.SetNifBlockFlag "Scene Root" 0 1 1
+					Player.PlaySound3D TFDCEngineDisengage
+					MessageEx "A or E: get out. If the driver gets out, you take the wheel."
+				endif
+			endif
+		endif
+	elseif iRide < 3
+		set fRideT to fRideT + fDt
+		; his legs are held here and not with the controls: that would take the compass off his screen
+		SetPlayerMovementFlags 0
+		Player.ResetFallTime
+		if IsPC1stPerson
+			ToggleFirstPerson 0
+		endif
+		if fRideT < 1.5
+			Player.SetNifBlockFlag "Scene Root" 0 1 1
+		endif
+		; the body goes along in the passenger's seat: the road the car took when it is far behind
+		set fPX to Player.GetPos X
+		set fPY to Player.GetPos Y
+		set fPZ to Player.GetPos Z
+		set fSX to fCX + fC * 62 - fS * 10
+		set fSY to fCY - fS * 62 - fC * 10
+		set fDX to fSX - fPX
+		set fDY to fSY - fPY
+		set fDist to fsqrt (fDX * fDX + fDY * fDY)
+		if fDist > 220
+			set fDX to fCX - fPX
+			set fDY to fCY - fPY
+		endif
+		set fHX to fVX + fDX * 6
+		set fHY to fVY + fDY * 6
+		set fSp to fsqrt (fHX * fHX + fHY * fHY)
+		if fSp > 1900
+			set fHX to fHX * 1900 / fSp
+			set fHY to fHY * 1900 / fSp
+		elseif fSp < 6
+			set fHX to 0.01
+			set fHY to 0
+		endif
+		Player.SetVelEx fHX fHY 0
+		if fDist > 4000 || Player.GetDead
+			set iRide to 3
+		endif
+		if iSide == 1 && iRide == 1 && iHD == 0
+			; the car is gone from under him
+			set iRide to 3
+		endif
+		if iSide == 2 && rO == 0
+			set iRide to 3
+		endif
+		if iBtn && iBtnA == 0 && fRideT > 0.8 && iRide == 1
+			set iRide to 3
+		endif
+	endif
+
+	if iRide == 3
+		; out, on the passenger's side
+		set iRide to 0
+		set iWheel to 0
+		SetCameraTranslate 0
+		if iSide == 1
+			EnablePlayerControls 1 1 1 1 1 1 1
+		else
+			EnablePlayerControlsAlt 1 1 1 1 1 1 1
+		endif
+		ToggleImmortalMode 0
+		Player.SetNifBlockFlag "Scene Root" 0 0 1
+		if iFirst
+			ToggleFirstPerson 1
+		endif
+		set fHX to 430 * (fcos fCH)
+		set fHY to -430 * (fsin fCH)
+		Player.SetVelEx fHX fHY 110
+		Player.PlaySound3D TFDCEngineDisengage
+	endif
+
+	;-------------------------------------------- the camera goes with the car, not with the body
+	set iSeat to 0
+	if iRide
+		set iSeat to 1
+	elseif iSide == 2 && iGD
+		set iSeat to 1
+	endif
+	if iSeat
+		set fLook to Player.GetAngle Z
+		set fTilt to Player.GetAngle X
+		set fKX to fCX + fVX * fDt + fErX * 12 * fDt
+		set fKY to fCY + fVY * fDt + fErY * 12 * fDt
+		set fKZ to fCZ + 120
+		set fTurn to fLook + 180
+		GetPointRayCastPos fKX fKY fKZ fTilt fTurn fRX fRY fRZ 8 440
+		set fDX to fRX - fKX
+		set fDY to fRY - fKY
+		set fK to fRZ - fKZ
+		set fWant to fsqrt (fDX * fDX + fDY * fDY + fK * fK) - 20
+		if fWant < 40
+			set fWant to 40
+		endif
+		if fWant < fCam
+			set fCam to fWant
+		else
+			set fCam to fCam + (fWant - fCam) * 5 * fDt
+		endif
+		set fK to fcos fTilt
+		set fKX to fKX - (fsin fLook) * fK * fCam
+		set fKY to fKY - (fcos fLook) * fK * fCam
+		set fKZ to fKZ + (fsin fTilt) * fCam
+		SetCameraTranslate 1 fKX fKY fKZ
+	endif
+
+	;-------------------------------------------- the engine: player 1's game plays it for both when they are together
+	set iSndWant to 0
+	set rSrc to Player
+	if iSide == 2
+		if iRide == 1
+			set iSndWant to 1
+		endif
+	elseif iHD == 2 && TFDCDriveQ.iActivated == 0
+		set iSndWant to 1
+		set rSrc to rY
+	endif
+	set fSndT to fSndT + fDt
+	if iSndWant
+		set fSp to fsqrt (fVX * fVX + fVY * fVY)
+		if fSp < 85
+			set iSndWant to 1
+		elseif iSnd == 3 && fSp > 455
+			set iSndWant to 3
+		elseif fSp > 560
+			set iSndWant to 3
+		else
+			set iSndWant to 2
+		endif
+		if iSnd == 0 && fSndT > 1.2
+			; the starter first
+			set fSndT to -0.5
+			set iSnd to -1
+		endif
+		if fSndT > 0.7 && iSnd != iSndWant
+			StopSound rS1
+			StopSound rS2
+			StopSound rS3
+			set iSnd to iSndWant
+			set fSndT to 0
+			if iSnd == 1
+				rSrc.PlaySound3D rS1
+			elseif iSnd == 2
+				rSrc.PlaySound3D rS2
+			else
+				rSrc.PlaySound3D rS3
+			endif
+		endif
+	elseif iSnd
+		StopSound rS1
+		StopSound rS2
+		StopSound rS3
+		set iSnd to 0
+		set fSndT to 2
+	endif
+
+	set iBtnA to iBtn
+
+End
+
+
+Begin MenuMode
+
+	; an A pressed in a menu is not one to get in or out with (in split screen the game goes on behind it)
+	set iBtnA to 1
+
+End
