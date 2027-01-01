@@ -1,8 +1,10 @@
 # Two-seat cars in Fallout: New Vegas split screen
 
-Either player can drive one of seven vehicles in [NVForever](https://github.com/LootJunkieAzza/NVForever) split screen. I adapted [The Frontier](https://www.nexusmods.com/newvegas/mods/68009) for two game instances that share a world but handle their own input. When the driver leaves, the passenger can take the wheel without respawning the car.
+[Project overview](../README.md) · [Driving performance](../Performance-Analysis/Performance.md)
 
-The two [scripts in this repository](#files) handle the keys, passenger, driver handoff and control locks. The working setup also needs my local changes to The Frontier's driving scripts, models and dashboard textures. Those assets remain with their original authors. This page covers how I made the pieces work together on **NVForever 0.9.2 with Tale of Two Wastelands**.
+Either player can drive one of seven vehicles in [NVForever](https://github.com/Forever-Engine/NVForever) split screen. I adapted [The Frontier](https://www.nexusmods.com/newvegas/mods/68009) for two game instances that share a world but handle their own input. When the driver leaves, the passenger can take the wheel without respawning the car.
+
+The two [scripts in this folder](#files) handle the keys, passenger, driver handoff and control locks. The working setup also needs my local changes to The Frontier's driving scripts, models and dashboard textures. Those assets remain with their original authors. This page covers how I made the pieces work together on **NVForever 0.9.2 with Tale of Two Wastelands**.
 
 ## What it does
 
@@ -66,7 +68,7 @@ I tested on-foot and in-car travel in a script simulator at 30, 60 and 144 FPS. 
 
 I replaced a repeated world search with a cached reference to the second player and a shorter search through active actors. Collision checks now read the hostile list once per pass. In the two-player simulator, average host script time fell from **0.65 to 0.11 ms per frame** and the worst observed frame went from **34 to 1.7 ms**.
 
-The game still slowed down on long drives. I used a separate [MO2 timing launcher and three driving tests](https://github.com/NotRob-gif/nvforever-fixes/blob/main/Performance.md) to compare script cost, actor counts and scenery settings.
+The game still slowed down on long drives. I used a separate [MO2 timing launcher and three driving tests](../Performance-Analysis/Performance.md) to compare script cost, actor counts and scenery settings.
 
 ## Frame timing
 
@@ -77,11 +79,11 @@ The car shook against the camera because `GetSecondsPassed` advanced in 1/64-sec
 - [`NFCarMateScript.txt`](NFCarMateScript.txt): the keys, riding, player 2 driving, and handing over the wheel
 - [`NFCarHoldFn.txt`](NFCarHoldFn.txt): stops the player from fighting or crouching in the car
 
-The fast-travel changes span `NFCarMateScript` and my local overrides of `TFDCController` and `TFDCDrive`. I tested this setup on 0.9.2 only. For player 2 camera distance and the TTW black screen, see [NVForever fixes](https://github.com/NotRob-gif/nvforever-fixes#split-screen-on-an-existing-ttw-save).
+The fast-travel changes span `NFCarMateScript` and my local overrides of `TFDCController` and `TFDCDrive`. I tested this setup on 0.9.2 only. For player 2 camera distance and the TTW black screen, see [NVForever fixes](../Documentation/README.md#split-screen-on-an-existing-ttw-save).
 
 ## Credits
 
 - **The Frontier's team** made the cars.
 - **NVForever** is by LootJunkieAzza and its contributors.
 
-**Author:** Jacob Borton | **AI assistance:** Claude for development and testing, OpenAI Codex for documentation
+**Author:** [NotRob-gif](https://github.com/NotRob-gif) | **AI assistance:** Claude for development and testing, OpenAI Codex for documentation

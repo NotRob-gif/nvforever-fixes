@@ -1,6 +1,6 @@
 # What slowed down split-screen driving?
 
-On NVForever 0.9.2, a two-player drive could start near 60 FPS and slow down after several minutes. I tested the [vehicle scripts](https://github.com/NotRob-gif/fnv-split-screen-cars) separately from the game to answer two questions. How much time did the scripts spend finding other actors? What kept getting slower after I fixed those searches?
+On NVForever 0.9.2, a two-player drive could start near 60 FPS and slow down after several minutes. I tested the [vehicle scripts](../Split-Screen-Vehicles/README.md) separately from the game to answer two questions. How much time did the scripts spend finding other actors? What kept getting slower after I fixed those searches?
 
 ## 1. Remove expensive searches from the car scripts
 
@@ -41,7 +41,7 @@ Turning off full-detail scenery helped on that road. On a longer drive with both
 
 ## Collect a local timing log
 
-The [FPS test launcher](FPS%20test.cmd) enables NVForever's built-in timing output for one launch through Mod Organizer 2 (MO2). It expects a configured MO2 executable named `NVForever`. Close the game and MO2 first. Use a regular Windows Command Prompt in the folder containing the launcher.
+The [FPS test launcher](../Diagnostic-Tools/FPS%20test.cmd) enables NVForever's built-in timing output for one launch through Mod Organizer 2 (MO2). It expects a configured MO2 executable named `NVForever`. Close the game and MO2 first. Use a regular Windows Command Prompt in the folder containing the launcher.
 
 1. Replace the example path with the folder containing `ModOrganizer.exe`. The first command only checks that the executable exists.
 
